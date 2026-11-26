@@ -80,9 +80,9 @@
       <span class="muted">bereinigt um Tarif- und Preissteigerung</span>
     </div>
     <div class="card" id="card-deckung">
-      <span class="muted">Kostendeckung durch öffentliches Geld 2029</span>
-      <span class="big dash-skeleton" data-draw="deckneu" data-source="kpi" data-field="deckung_neu_2029" data-row="0">—</span>
-      <span class="muted">altes Recht: <b data-draw="deckalt" data-source="kpi" data-field="deckung_alt_2029" data-row="0" class="dash-skeleton">—</b></span>
+      <span class="muted">Veränderung der Kostendeckung 2029</span>
+      <span class="big dash-skeleton" data-draw="deckdiff" data-source="kpi" data-field="deckung_diff_2029" data-row="0">—</span>
+      <span class="muted">Prozentpunkte gegenüber altem Recht</span>
     </div>
   </section>
 
@@ -99,12 +99,8 @@
   </section>
 
   <section id="deckung">
-    <h2>Kostendeckung durch öffentliches Geld</h2>
-    <p class="muted">Anteil der berechneten Kosten (Personal nach Tarif, Sachkosten nach Inflation), den öffentliches Geld deckt. Den Rest tragen Eltern, Träger oder ein Defizitausgleich der Gemeinde.</p>
-    <div class="legend">
-      <span><span class="sw" id="sw-neu"></span>mit Reform</span>
-      <span><span class="sw" id="sw-alt"></span>altes Recht</span>
-    </div>
+    <h2>Veränderung der Kostendeckung durch öffentliches Geld</h2>
+    <p class="muted">Um wie viele Prozentpunkte der Anteil der berechneten Kosten steigt, den öffentliches Geld deckt, mit Reform gegenüber altem Recht. Das Niveau der Kostendeckung wird nicht ausgewiesen: Die Kosten stammen aus einem vereinfachten Kostenmodell und sind vermutlich zu niedrig. Belastbar ist nur der Vergleich unter denselben Annahmen.</p>
     <div class="chart small" data-draw="chartDeckung" data-source="jahre"></div>
   </section>
 
@@ -206,7 +202,8 @@ dash.calc('jahre', {
     const k0 = rows[0].kosten;
     return rows.map((o) => ({ ...o, kinder: Math.round(o.kinder), differenz: Math.round(o.neu - o.alt), differenz_real: Math.round((o.neu - o.alt) * k0 / o.kosten),
       je_kind_monat: Math.round((o.neu - o.alt) / o.kinder / 12),
-      deckung_alt: Math.round(o.alt / o.kosten * 1000) / 10, deckung_neu: Math.round(o.neu / o.kosten * 1000) / 10 }));
+      deckung_alt: Math.round(o.alt / o.kosten * 1000) / 10, deckung_neu: Math.round(o.neu / o.kosten * 1000) / 10,
+      deckung_diff: Math.round((o.neu - o.alt) / o.kosten * 1000) / 10 }));
   },
 });
 
@@ -297,7 +294,7 @@ dash.calc('kpi', {
       gewinner_kum: profile.length - verl, verlierer_kum: verl, profile: profile.length,
       anteil_verlierer: Math.round(verl / profile.length * 1000) / 10,
       schlechtestes_jahr: worst.jahr, verlierer_schlechtestes: worst.verlierer,
-      deckung_neu_2029: j29.deckung_neu, deckung_alt_2029: j29.deckung_alt,
+      deckung_diff_2029: j29.deckung_diff,
     }];
   },
 });
@@ -370,6 +367,7 @@ window.FV = (() => {
     mio: (v) => sign(v) + one(Math.abs(v) / 1e6) + ' Mio. €',
     mk: (v) => sign(v) + one(Math.abs(v) / 1e6),
     pct: (v) => one(v) + ' %',
+    pp: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + one(Math.abs(v)) + ' Pp.',
     tip(el) {
       const t = document.createElement('div');
       t.className = 'tip'; el.appendChild(t);
@@ -434,8 +432,7 @@ kpiText('kumsumme', 'je_kind_monat', FV.eur);
 kpiText('verlkum', 'verlierer_kum', FV.int);
 kpiText('verlanteil', 'anteil_verlierer', FV.pct);
 kpiText('kumreal', 'je_kind_monat_real', FV.eur);
-kpiText('deckneu', 'deckung_neu_2029', FV.pct);
-kpiText('deckalt', 'deckung_alt_2029', FV.pct);
+kpiText('deckdiff', 'deckung_diff_2029', FV.pp);
 
 dash.draw('chartJahre', (el) => {
   if (!FV.status(el, ['jahre'])) return;
@@ -496,22 +493,22 @@ dash.draw('chartDeckung', (el) => {
   const data = dash.data('jahre').data;
   el.replaceChildren();
   const W = el.clientWidth, H = 200;
-  const vals = data.flatMap((d) => [d.deckung_alt, d.deckung_neu]);
-  const y = d3.scaleLinear().domain([d3.min(vals) - 2, d3.max(vals) + 2]).range([H - 24, 14]);
-  const svg = FV.svg(el, H, 'Linien: Kostendeckung mit Reform und nach altem Recht je Jahr');
-  const ml = FV.leftAxis(svg, y, 4, (v) => FV.int(v) + ' %');
-  const x = d3.scalePoint().domain(data.map((d) => d.jahr)).range([ml + 10, W - 52]);
+  const vals = data.map((d) => d.deckung_diff);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(1, d3.max(vals))]).nice().range([H - 24, 14]);
+  const svg = FV.svg(el, H, 'Linie: Veränderung der Kostendeckung mit Reform gegenüber altem Recht je Jahr in Prozentpunkten');
+  const ml = FV.leftAxis(svg, y, 4, (v) => FV.int(v) + ' Pp.');
+  const x = d3.scalePoint().domain(data.map((d) => d.jahr)).range([ml + 10, W - 60]);
+  svg.append('line').attr('x1', ml).attr('x2', W - 52).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
   svg.append('g').attr('transform', `translate(0,${H - 24})`).call(d3.axisBottom(x).tickSize(0)).call((g) => g.select('path').remove());
   const tip = FV.tip(el);
-  for (const [f, col, name] of [['deckung_alt', 'var(--cds-chart-muted)', 'altes Recht'], ['deckung_neu', dash.colors[0], 'mit Reform']]) {
-    svg.append('path').datum(data).attr('d', d3.line().x((d) => x(d.jahr)).y((d) => y(d[f])))
-      .style('fill', 'none').style('stroke', col).style('stroke-width', 2);
-    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d) => x(d.jahr)).attr('cy', (d) => y(d[f])).attr('r', 4)
-      .style('fill', col).on('pointermove', (ev, d) => tip.show(ev, [d.jahr + ' · ' + name, FV.pct(d[f]) + ' der Kosten gedeckt']))
-      .on('pointerleave', () => tip.hide());
-    const last = data[data.length - 1];
-    svg.append('text').attr('class', 'val').attr('x', x(last.jahr) + 8).attr('y', y(last[f]) + 4).text(FV.pct(last[f]));
-  }
+  const col = dash.colors[0];
+  svg.append('path').datum(data).attr('d', d3.line().x((d) => x(d.jahr)).y((d) => y(d.deckung_diff)))
+    .style('fill', 'none').style('stroke', col).style('stroke-width', 2);
+  svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d) => x(d.jahr)).attr('cy', (d) => y(d.deckung_diff)).attr('r', 4)
+    .style('fill', col).on('pointermove', (ev, d) => tip.show(ev, [d.jahr, FV.pp(d.deckung_diff) + ' gegenüber altem Recht']))
+    .on('pointerleave', () => tip.hide());
+  const last = data[data.length - 1];
+  svg.append('text').attr('class', 'val').attr('x', x(last.jahr) + 8).attr('y', y(last.deckung_diff) + 4).text(FV.pp(last.deckung_diff));
 });
 
 dash.draw('chartMerkmal', (el) => {
