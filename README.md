@@ -47,3 +47,7 @@ cd dashboard && npm install d3 && python3 build.py   # BayKiBiG-Foerdervergleich
 - Familien- und Krippengeld zählen nicht als Einnahme des Trägers.
 
 Alle Werte stehen unter dem Vorbehalt der endgültigen Festsetzung. Das Modell ersetzt keine Berechnung mit den tatsächlichen Daten einer Einrichtung.
+
+## Lizenz
+
+MIT, siehe `LICENSE`.
