@@ -36,7 +36,7 @@
   <header id="kopf">
     <h1>BayKiBiG-Reform: Wer hat 2025–2029 mehr Geld?</h1>
     <p class="lead">Über alle fünf Jahre bekommen <b data-draw="gewinner" data-source="kpi" data-field="gewinner_kum" data-row="0" class="dash-skeleton">—</b> von <b data-draw="anzahl" data-source="kpi" data-field="profile" data-row="0" class="dash-skeleton">—</b> Musterkitas mehr Geld als nach altem Recht. Am schwächsten ist das Jahr <b data-draw="schlechtjahr" data-source="kpi" data-field="schlechtestes_jahr" data-row="0" class="dash-skeleton">—</b>: Dann stehen <b data-draw="schlechtverl" data-source="kpi" data-field="verlierer_schlechtestes" data-row="0" class="dash-skeleton">—</b> schlechter da.</p>
-    <p class="muted">Vergleich je Jahr: tatsächliche Förderung (mit Qualitätsbonus-Erhöhung 2026 und Reform ab 2027) gegen das alte Recht, fortgeschrieben. Gezählt wird das Geld, das beim Träger ankommt, plus je nach Schalter der Beitragszuschuss von 100 € im Kindergarten. Übernimmt der Träger die 100 €, sodass die Eltern gleich viel zahlen, zählt ihr Wegfall als sein Verlust. Zahlen die Eltern sie, bleibt dem Träger der volle Zuwachs. Familiengeld und Krippengeld zählen nicht mit: Beide gingen direkt an die Familien und nie über den Träger; ihr Wegfall trifft die Familien. Alle Einrichtungen sind berechnete Musterkitas aus 1–3 Krippen-, 1–4 Kindergarten- und 1–3 Hortgruppen, keine echten Kitas.</p>
+    <p class="muted">Vergleich je Jahr: tatsächliche Förderung (mit Qualitätsbonus-Erhöhung 2026 und Reform ab 2027) gegen das alte Recht, fortgeschrieben. Gezählt wird das Geld, das beim Träger ankommt, plus je nach Schalter der Beitragszuschuss von 100 € im Kindergarten. Übernimmt der Träger die 100 €, sodass die Eltern gleich viel zahlen, zählen sie als sein Verlust: Der Zuschuss fließt ab 2027 nicht mehr gesondert und zweckgebunden, sein Geld steckt im höheren Qualitätsbonus. Zahlen die Eltern sie, bleibt dem Träger der volle Zuwachs. Familiengeld und Krippengeld zählen nicht mit: Beide gingen direkt an die Familien und nie über den Träger; ihr Wegfall trifft die Familien. Alle Einrichtungen sind berechnete Musterkitas aus 1–3 Krippen-, 1–4 Kindergarten- und 1–3 Hortgruppen, keine echten Kitas.</p>
   </header>
 
   <section id="filter" class="controls">
@@ -47,8 +47,8 @@
         <option value="voll">voll ausgeschöpft</option>
       </select>
     </label>
-    <label>Wer trägt die weggefallenen 100 € im Kindergarten?
-      <select class="dash-select" id="sel-sicht" aria-label="Wer trägt die weggefallenen 100 € im Kindergarten">
+    <label>Wer trägt die 100 € des bisherigen Beitragszuschusses?
+      <select class="dash-select" id="sel-sicht" aria-label="Wer trägt die 100 € des bisherigen Beitragszuschusses">
         <option value="traeger">Träger übernimmt die 100 € (Kindergartenbeitrag sinkt)</option>
         <option value="eltern">Eltern zahlen die 100 € (Kindergartenbeitrag bleibt)</option>
       </select>
@@ -156,7 +156,7 @@
       <li>7.344 Musterkitas: 0–3 Krippengruppen (12 Plätze), 0–4 Kindergartengruppen (25 Plätze), 0–3 Hortgruppen (25 Plätze); Buchungszeit Kindergarten 3,5 / 4,5 / 5,5 / 6,5 / 7,5 / 8,5 Std., Krippe 5,5 oder 7,5 Std., Hort 3,5 oder 4,5 Std.; Belegung 100, 85 oder 70 %; normaler (10 % Faktor 1,3, 2 % Faktor 4,5) oder hoher Förderbedarf (35 % bzw. 6 %).</li>
       <li>Altes Recht: Basiswert plus Qualitätsbonus (Freistaat) und Basiswert (Gemeinde), U3-Zuschlag 0,15 auf den Buchungszeitfaktor, U3-Bundesmittel, Personalbonus und Assistenzkräfte je nach Auswahl, Beitragszuschuss 100 € je Kindergartenkind.</li>
       <li>Personalbonus „typisch“: 5 + 0,13 × Plätze Wochenstunden (höchstens 25) zu je 1.000 €. „Voll“: 25.000 € plus eine Assistenzkraft mit 20 Std. (TP 2000: 2 × 5 × Basiswert Tagespflege × 1,3 × Buchungszeitfaktor, rund 19.000 € im Jahr), auch bei kleinen Häusern. Das ist eine Obergrenze.</li>
-      <li>Neu: 2026 erhöhter Qualitätsbonus; ab 2027 Qualitätsbonus 693 / 852 / 858 €, Teamkräftepauschale (angenommen: jede Kita beschäftigt Teamkräfte im nötigen Umfang), ohne U3-Zuschlag, Bundesmittel, Personalbonus und Beitragszuschuss.</li>
+      <li>Neu: 2026 erhöhter Qualitätsbonus; ab 2027 Qualitätsbonus 693 / 852 / 858 €, Teamkräftepauschale (angenommen: jede Kita beschäftigt Teamkräfte im nötigen Umfang), U3-Zuschlag, U3-Bundesmittel und Beitragszuschuss nicht mehr gesondert (ihr Geld fließt in den Qualitätsbonus), kein Personalbonus und keine Assistenzkraftförderung mehr.</li>
       <li>Kosten: Personal nach Schlüssel 1:10, 40 % davon bleiben bei Unterbelegung stehen, Tarif TVöD SuE (+2,8 % ab 5/2026, danach 3,0 / 2,5 / 2,5 % angenommen); Sachkosten 1.800 € je Platz, Inflation 2 %.</li>
       <li>Nicht enthalten: Familiengeld (250 € für Familien mit ein- und zweijährigen Kindern, unabhängig vom Kitabesuch) und Krippengeld (bis 100 €, einkommensabhängig, direkt an die Familien), beide nur noch für vor 2025 Geborene; Funktionsstellenpauschale (geht an das Jugendamt), Elternbeiträge, freiwilliger Defizitausgleich der Gemeinde.</li>
     </ul>
