@@ -1,0 +1,6 @@
+daten/
+__pycache__/
+dashboard/node_modules/
+dashboard/BayKiBiG-Foerdervergleich.html
+baum/*.html
+baum/*.pdf

@@ -1,0 +1,635 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fv { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.fv h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.fv h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.fv p { margin: 0; line-height: 1.5; }
+.fv .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fv .lead { font-size: var(--cds-font-size-body); max-width: 70ch; }
+.fv .controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.fv .controls label { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fv .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.fv .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.fv .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.fv .chart { position: relative; min-height: 240px; width: 100%; }
+.fv .chart.small { min-height: 200px; }
+.fv .chart svg { display: block; width: 100%; overflow: visible; }
+.fv .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.fv .chart .val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.fv .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; display: none; }
+.fv .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fv .legend span.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.fv .tablewrap { overflow: auto; max-height: 560px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.fv table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.fv th, .fv td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.fv th:first-child, .fv td:first-child { text-align: left; white-space: normal; min-width: 220px; }
+.fv thead th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); }
+.fv td.pos { color: var(--color-ok); }
+.fv td.neg { color: var(--color-bad); }
+.fv details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+.fv details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.fv details ul { margin: var(--cds-gap-sm) 0; padding-left: 1.2em; line-height: 1.5; }
+</style>
+
+<div class="fv" data-read lang="de">
+  <header id="kopf">
+    <h1>BayKiBiG-Reform: Wer hat 2025–2029 mehr Geld?</h1>
+    <p class="lead">Über alle fünf Jahre bekommen <b data-draw="gewinner" data-source="kpi" data-field="gewinner_kum" data-row="0" class="dash-skeleton">—</b> von <b data-draw="anzahl" data-source="kpi" data-field="profile" data-row="0" class="dash-skeleton">—</b> Musterkitas mehr Geld als nach altem Recht. Am schwächsten ist das Jahr <b data-draw="schlechtjahr" data-source="kpi" data-field="schlechtestes_jahr" data-row="0" class="dash-skeleton">—</b>: Dann stehen <b data-draw="schlechtverl" data-source="kpi" data-field="verlierer_schlechtestes" data-row="0" class="dash-skeleton">—</b> schlechter da.</p>
+    <p class="muted">Vergleich je Jahr: tatsächliche Förderung (mit Qualitätsbonus-Erhöhung 2026 und Reform ab 2027) gegen das alte Recht, fortgeschrieben. Gezählt wird das Geld, das beim Träger ankommt, plus je nach Schalter der Beitragszuschuss von 100 € im Kindergarten. Übernimmt der Träger die 100 €, sodass die Eltern gleich viel zahlen, zählt ihr Wegfall als sein Verlust. Zahlen die Eltern sie, bleibt dem Träger der volle Zuwachs. Familiengeld und Krippengeld zählen nicht mit: Beide gingen direkt an die Familien und nie über den Träger; ihr Wegfall trifft die Familien. Alle Einrichtungen sind berechnete Musterkitas aus 1–3 Krippen-, 1–4 Kindergarten- und 1–3 Hortgruppen, keine echten Kitas.</p>
+  </header>
+
+  <section id="filter" class="controls">
+    <label>Bisherige Personalförderung (Personalbonus, Assistenzkräfte)
+      <select class="dash-select" id="sel-personal" aria-label="Bisherige Personalförderung">
+        <option value="keine">keine genutzt</option>
+        <option value="typisch">typisch genutzt</option>
+        <option value="voll">voll ausgeschöpft</option>
+      </select>
+    </label>
+    <label>Wer trägt die weggefallenen 100 € im Kindergarten?
+      <select class="dash-select" id="sel-sicht" aria-label="Wer trägt die weggefallenen 100 € im Kindergarten">
+        <option value="traeger">Träger übernimmt die 100 € (Kindergartenbeitrag sinkt)</option>
+        <option value="eltern">Eltern zahlen die 100 € (Kindergartenbeitrag bleibt)</option>
+      </select>
+    </label>
+    <label>Jahr für Details
+      <select class="dash-select" id="sel-jahr" aria-label="Jahr für Details">
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+        <option value="2029">2029</option>
+      </select>
+    </label>
+  </section>
+
+  <section id="kennzahlen" class="cards">
+    <div class="card" id="card-summe">
+      <span class="muted">Mehr/weniger Geld je Kind und Monat, Schnitt 2025–2029</span>
+      <span class="big dash-skeleton" data-draw="kumsumme" data-source="kpi" data-field="je_kind_monat" data-row="0">—</span>
+      <span class="muted">nominal, gegenüber altem Recht</span>
+    </div>
+    <div class="card" id="card-verlierer">
+      <span class="muted">Musterkitas mit Minus 2025–2029</span>
+      <span class="big dash-skeleton" data-draw="verlkum" data-source="kpi" data-field="verlierer_kum" data-row="0">—</span>
+      <span class="muted">Anteil: <b data-draw="verlanteil" data-source="kpi" data-field="anteil_verlierer" data-row="0" class="dash-skeleton">—</b></span>
+    </div>
+    <div class="card" id="card-real">
+      <span class="muted">Dasselbe in Kosten von 2025</span>
+      <span class="big dash-skeleton" data-draw="kumreal" data-source="kpi" data-field="je_kind_monat_real" data-row="0">—</span>
+      <span class="muted">bereinigt um Tarif- und Preissteigerung</span>
+    </div>
+    <div class="card" id="card-deckung">
+      <span class="muted">Kostendeckung durch öffentliches Geld 2029</span>
+      <span class="big dash-skeleton" data-draw="deckneu" data-source="kpi" data-field="deckung_neu_2029" data-row="0">—</span>
+      <span class="muted">altes Recht: <b data-draw="deckalt" data-source="kpi" data-field="deckung_alt_2029" data-row="0" class="dash-skeleton">—</b></span>
+    </div>
+  </section>
+
+  <section id="jahre">
+    <h2>Differenz je Jahr, je Kind und Monat im Schnitt aller Musterkitas</h2>
+    <p class="muted">Neu minus alt. Grün: mehr Geld als nach altem Recht. Antippen zeigt, wie viele Musterkitas verlieren.</p>
+    <div class="chart" data-draw="chartJahre" data-source="jahre"></div>
+  </section>
+
+  <section id="verteilung">
+    <h2>Spannbreite je Jahr: Differenz je Kind und Monat</h2>
+    <p class="muted">Kasten: mittlere Hälfte der Musterkitas, Strich: Median, Linie: 5 bis 95 %, Punkte: Minimum und Maximum. Unter der Nulllinie: weniger Geld als nach altem Recht. Die rote Zahl unter dem Jahr: Musterkitas im Minus.</p>
+    <div class="chart" data-draw="chartVerteilung" data-source="verteilung"></div>
+  </section>
+
+  <section id="deckung">
+    <h2>Kostendeckung durch öffentliches Geld</h2>
+    <p class="muted">Anteil der berechneten Kosten (Personal nach Tarif, Sachkosten nach Inflation), den öffentliches Geld deckt. Den Rest tragen Eltern, Träger oder ein Defizitausgleich der Gemeinde.</p>
+    <div class="legend">
+      <span><span class="sw" id="sw-neu"></span>mit Reform</span>
+      <span><span class="sw" id="sw-alt"></span>altes Recht</span>
+    </div>
+    <div class="chart small" data-draw="chartDeckung" data-source="jahre"></div>
+  </section>
+
+  <section id="merkmale">
+    <h2>Wer gewinnt, wer verliert? Nach Merkmal im gewählten Jahr</h2>
+    <p class="muted">Balken: durchschnittliche Differenz je Kind und Monat. Daneben: Anteil der Musterkitas mit diesem Merkmal, die im Minus sind.</p>
+    <div class="chart" data-draw="chartMerkmal" data-source="merkmal"></div>
+  </section>
+
+  <section id="komponenten">
+    <h2>Woher die Differenz kommt, im gewählten Jahr</h2>
+    <p class="muted">Je Förderbaustein, neu minus alt, in Euro je Kind und Monat im Schnitt aller Musterkitas. „Freistaat kindbezogen“ enthält den Qualitätsbonus.</p>
+    <div class="chart small" data-draw="chartKomp" data-source="komponenten"></div>
+  </section>
+
+  <section id="tabelle">
+    <h2>Alle Musterkitas</h2>
+    <p class="muted">Differenz je Kind und Monat in Euro. Filter und Sortierung gelten nur für diese Tabelle; die Personalförderung oben gilt auch hier. Letzte Spalte: Um so viel müsste der Elternbeitrag ab 2027 je Kind und Monat gegenüber 2026 für alle Kinder gleich steigen (+) oder könnte er sinken (−), damit der Träger über 2025–2029 genau ausgeglichen ist. Ein Plus aus 2025/26 ist als Rücklage eingerechnet. „Träger übernimmt“: Der Kindergartenbeitrag sinkt zusätzlich um die 100 €, Kindergarteneltern behalten ihren Vorteil. „Eltern zahlen“: Alle Kinder werden gleich behandelt; Kindergarteneltern zahlen netto zusätzlich die 100 €, die bisher der Zuschuss trug.</p>
+    <div class="controls" id="tabfilter">
+      <label>Art<select class="dash-select" id="tf-art" aria-label="Art der Einrichtung"><option value="">alle</option><option value="nur Krippe">nur Krippe</option><option value="nur Kindergarten">nur Kindergarten</option><option value="nur Hort">nur Hort</option><option value="gemischt">gemischt</option></select></label>
+      <label>Krippengruppen<select class="dash-select" id="tf-kr" aria-label="Krippengruppen"><option value="">alle</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label>Kiga-Gruppen<select class="dash-select" id="tf-ki" aria-label="Kindergartengruppen"><option value="">alle</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Hortgruppen<select class="dash-select" id="tf-ho" aria-label="Hortgruppen"><option value="">alle</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label>Buchung Kiga<select class="dash-select" id="tf-bz" aria-label="Buchungszeit Kindergarten"><option value="">alle</option><option value="3.5">3,5 Std.</option><option value="4.5">4,5 Std.</option><option value="5.5">5,5 Std.</option><option value="6.5">6,5 Std.</option><option value="7.5">7,5 Std.</option><option value="8.5">8,5 Std.</option></select></label>
+      <label>Belegung<select class="dash-select" id="tf-bel" aria-label="Belegung"><option value="">alle</option><option value="100">100 %</option><option value="85">85 %</option><option value="70">70 %</option></select></label>
+      <label>Förderbedarf<select class="dash-select" id="tf-fb" aria-label="Förderbedarf"><option value="">alle</option><option value="normal">normal</option><option value="hoch">hoch</option></select></label>
+      <label>Minus<select class="dash-select" id="tf-minus" aria-label="Nur Musterkitas mit Minus"><option value="">alle zeigen</option><option value="jahr">Minus in mind. einem Jahr</option><option value="summe">Minus über 2025–29</option></select></label>
+      <label>Sortierung<select class="dash-select" id="tf-sort" aria-label="Sortierung"><option value="schwach">schwächste zuerst (Ø je Kind)</option><option value="stark">stärkste zuerst (Ø je Kind)</option><option value="summe">schwächste zuerst (Summe €)</option><option value="summe_stark">stärkste zuerst (Summe €)</option><option value="ab2027">schwächste 2027–29 zuerst (je Kind)</option><option value="beitrag">höchster Beitragsbedarf zuerst</option><option value="j2027">schwächste 2027 zuerst</option><option value="j2028">schwächste 2028 zuerst</option></select></label>
+      <label>&nbsp;<button class="dash-select" id="tf-reset" type="button">Filter zurücksetzen</button></label>
+    </div>
+    <p class="muted"><b data-draw="tabanzahl" data-source="tabelle_anzahl" class="dash-skeleton">—</b> Musterkitas passen zu den Filtern.</p>
+    <div class="tablewrap">
+      <table data-source="tabelle" data-row-key="profil">
+        <thead><tr>
+          <th data-field="bezeichnung">Einrichtung (Gruppen, Buchungszeit)</th>
+          <th data-field="d2026">2026</th>
+          <th data-field="d2027">2027</th>
+          <th data-field="d2028">2028</th>
+          <th data-field="d2029">2029</th>
+          <th data-field="schnitt">Ø 2025–29</th>
+          <th data-field="kum">Summe 2025–29 (€)</th>
+          <th data-field="beitrag_ab_2027">Elternbeitrag ab 2027 je Kind/Monat</th>
+        </tr></thead>
+        <tbody data-draw="tabelle"></tbody>
+      </table>
+    </div>
+    <p><button class="dash-select" id="tf-mehr" type="button" hidden>Weitere 200 anzeigen</button></p>
+  </section>
+
+  <details id="annahmen">
+    <summary>Wie gerechnet wurde und welche Annahmen drinstecken</summary>
+    <ul>
+      <li>7.344 Musterkitas: 0–3 Krippengruppen (12 Plätze), 0–4 Kindergartengruppen (25 Plätze), 0–3 Hortgruppen (25 Plätze); Buchungszeit Kindergarten 3,5 / 4,5 / 5,5 / 6,5 / 7,5 / 8,5 Std., Krippe 5,5 oder 7,5 Std., Hort 3,5 oder 4,5 Std.; Belegung 100, 85 oder 70 %; normaler (10 % Faktor 1,3, 2 % Faktor 4,5) oder hoher Förderbedarf (35 % bzw. 6 %).</li>
+      <li>Altes Recht: Basiswert plus Qualitätsbonus (Freistaat) und Basiswert (Gemeinde), U3-Zuschlag 0,15 auf den Buchungszeitfaktor, U3-Bundesmittel, Personalbonus und Assistenzkräfte je nach Auswahl, Beitragszuschuss 100 € je Kindergartenkind.</li>
+      <li>Personalbonus „typisch“: 5 + 0,13 × Plätze Wochenstunden (höchstens 25) zu je 1.000 €. „Voll“: 25.000 € plus eine Assistenzkraft mit 20 Std. (TP 2000: 2 × 5 × Basiswert Tagespflege × 1,3 × Buchungszeitfaktor, rund 19.000 € im Jahr), auch bei kleinen Häusern. Das ist eine Obergrenze.</li>
+      <li>Neu: 2026 erhöhter Qualitätsbonus; ab 2027 Qualitätsbonus 693 / 852 / 858 €, Teamkräftepauschale (angenommen: jede Kita beschäftigt Teamkräfte im nötigen Umfang), ohne U3-Zuschlag, Bundesmittel, Personalbonus und Beitragszuschuss.</li>
+      <li>Kosten: Personal nach Schlüssel 1:10, 40 % davon bleiben bei Unterbelegung stehen, Tarif TVöD SuE (+2,8 % ab 5/2026, danach 3,0 / 2,5 / 2,5 % angenommen); Sachkosten 1.800 € je Platz, Inflation 2 %.</li>
+      <li>Nicht enthalten: Familiengeld (250 € für Familien mit ein- und zweijährigen Kindern, unabhängig vom Kitabesuch) und Krippengeld (bis 100 €, einkommensabhängig, direkt an die Familien), beide nur noch für vor 2025 Geborene; Funktionsstellenpauschale (geht an das Jugendamt), Elternbeiträge, freiwilliger Defizitausgleich der Gemeinde.</li>
+    </ul>
+    <div class="tablewrap">
+      <table data-source="parameter" data-row-key="parameter,jahr">
+        <thead><tr>
+          <th data-field="parameter">Parameter</th>
+          <th data-field="jahr">Jahr</th>
+          <th data-field="wert">Wert</th>
+          <th data-field="einheit">Einheit</th>
+          <th data-field="quelle">Quelle</th>
+        </tr></thead>
+        <tbody data-draw="paramtabelle"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script>
+dash.loader('fv', {
+  description: 'Die Datei speichert Spaltennamen und Werte getrennt; hier wird daraus eine Zeile je Musterkita.',
+  fn: ({ answer }) => ({
+    columns: answer.columns,
+    data: answer.data.map((v) => Object.fromEntries(answer.columns.map((c, i) => [c, v[i]]))),
+    meta: answer.meta,
+  }),
+});
+
+dash.calc('jahre', {
+  title: 'Summe aller Musterkitas je Jahr',
+  description: 'Öffentliches Geld alt und neu, Differenz je Kind und Monat, Kosten, Kostendeckung und Zahl der Gewinner und Verlierer je Jahr, für die gewählte Personalförderung.',
+  inputs: ['fv'],
+  fn: (fv) => {
+    const p0 = dash.params(); const pers = p0.personal || 'typisch'; const tr = p0.sicht === 'eltern';
+    const years = [2025, 2026, 2027, 2028, 2029];
+    const rows = years.map((y) => ({ jahr: String(y), alt: 0, neu: 0, kosten: 0, kinder: 0, gewinner: 0, verlierer: 0 }));
+    for (const r of fv) years.forEach((y, i) => {
+      const a = (r[pers + '_alt_' + y] - r['kg_alt_' + y] - (tr ? r['bz_alt_' + y] : 0)), n = (r[pers + '_neu_' + y] - r['kg_neu_' + y] - (tr ? r['bz_neu_' + y] : 0)), o = rows[i];
+      o.alt += a; o.neu += n; o.kosten += r['kosten_' + y]; o.kinder += r.kinder;
+      if (n - a > 0.5) o.gewinner++; else if (n - a < -0.5) o.verlierer++;
+    });
+    if (!fv.length) return [];
+    const k0 = rows[0].kosten;
+    return rows.map((o) => ({ ...o, kinder: Math.round(o.kinder), differenz: Math.round(o.neu - o.alt), differenz_real: Math.round((o.neu - o.alt) * k0 / o.kosten),
+      je_kind_monat: Math.round((o.neu - o.alt) / o.kinder / 12),
+      deckung_alt: Math.round(o.alt / o.kosten * 1000) / 10, deckung_neu: Math.round(o.neu / o.kosten * 1000) / 10 }));
+  },
+});
+
+dash.calc('profile', {
+  title: 'Bilanz je Musterkita',
+  description: 'Differenz neu minus alt je Kind und Monat für jedes Jahr, Durchschnitt und Summe 2025–2029, schwächste zuerst.',
+  inputs: ['fv'],
+  fn: (fv) => {
+    const p0 = dash.params(); const pers = p0.personal || 'typisch'; const tr = p0.sicht === 'eltern';
+    const years = [2025, 2026, 2027, 2028, 2029];
+    return fv.map((r) => {
+      const o = { profil: r.profil, bezeichnung: r.bezeichnung, typ: r.typ, krippe_gruppen: r.krippe_gruppen, kiga_gruppen: r.kiga_gruppen,
+        hort_gruppen: r.hort_gruppen, buchung_kiga: r.buchung_kiga, belegung: r.belegung, foerderbedarf: r.foerderbedarf, kum: 0 };
+      for (const y of years) {
+        const d = (r[pers + '_neu_' + y] - r['kg_neu_' + y] - (tr ? r['bz_neu_' + y] : 0)) - (r[pers + '_alt_' + y] - r['kg_alt_' + y] - (tr ? r['bz_alt_' + y] : 0));
+        o['d' + y] = Math.round(d / r.kinder / 12);
+        o['minus' + y] = d < -0.5 ? 1 : 0;
+        o.kum += d;
+      }
+      // Nötige gleiche Änderung des Elternbeitrags für alle Kinder gegenüber 2026, verteilt auf 2027–2029 (36 Monate),
+      // damit der Träger über 2025–2029 ausgeglichen ist. Träger übernimmt: Kiga-Beitrag sinkt zusätzlich um 100 €.
+      // Eltern zahlen: kein Kiga-Sonderabschlag; der Wegfall des Zuschusses (100 € je Kiga-Kind) kommt dem Träger zugute.
+      let kumTraegerUebernimmt = 0;
+      for (const y of years) kumTraegerUebernimmt += (r[pers + '_neu_' + y] - r['kg_neu_' + y]) - (r[pers + '_alt_' + y] - r['kg_alt_' + y]);
+      const nKiga = r.bz_alt_2026 / 1200;
+      o.beitrag_ab_2027 = Math.round((-kumTraegerUebernimmt - (tr ? 100 * 36 * nKiga : 0)) / r.kinder / 36);
+      o.schnitt = Math.round(o.kum / r.kinder / 60);
+      return o;
+    }).sort((a, b) => a.schnitt - b.schnitt || a.kum - b.kum);
+  },
+});
+
+dash.calc('tabelle', {
+  title: 'Musterkitas nach Filter',
+  description: 'Alle Musterkitas, die zu den gewählten Filtern der Tabelle passen, sortiert wie gewählt.',
+  inputs: ['profile'],
+  fn: (profile) => {
+    if (!profile) return [];
+    const p = dash.params();
+    const eq = (v, f) => f === undefined || f === null || f === '' || String(v) === String(f);
+    const minus = p.tf_minus || '';
+    const rows = profile.filter((r) => eq(r.typ, p.tf_art) && eq(r.krippe_gruppen, p.tf_kr) && eq(r.kiga_gruppen, p.tf_ki)
+      && eq(r.hort_gruppen, p.tf_ho) && eq(r.buchung_kiga, p.tf_bz) && eq(r.belegung, p.tf_bel) && eq(r.foerderbedarf, p.tf_fb)
+      && (minus === '' || (minus === 'summe' ? r.kum < -0.5 : [2026, 2027, 2028, 2029].some((y) => r['minus' + y]))));
+    const s = p.tf_sort || 'schwach';
+    const key = { schwach: (r) => r.schnitt, stark: (r) => -r.schnitt, summe: (r) => r.kum, summe_stark: (r) => -r.kum,
+      ab2027: (r) => r.d2027 + r.d2028 + r.d2029, beitrag: (r) => -r.beitrag_ab_2027, j2027: (r) => r.d2027, j2028: (r) => r.d2028 }[s] || ((r) => r.schnitt);
+    return rows.slice().sort((a, b) => key(a) - key(b) || a.kum - b.kum)
+      .map((r) => ({ profil: r.profil, bezeichnung: r.bezeichnung, d2026: r.d2026, d2027: r.d2027, d2028: r.d2028, d2029: r.d2029, schnitt: r.schnitt, kum: Math.round(r.kum), beitrag_ab_2027: r.beitrag_ab_2027 }));
+  },
+});
+
+dash.calc('tabelle_anzahl', {
+  title: 'Anzahl gefilterter Musterkitas',
+  description: 'Wie viele Musterkitas zu den Filtern der Tabelle passen.',
+  inputs: ['tabelle'],
+  fn: (tabelle) => (tabelle ? tabelle.length : 0),
+});
+
+dash.calc('verteilung', {
+  title: 'Spannbreite je Jahr',
+  description: 'Minimum, 5-, 25-, 50-, 75-, 95-Prozent-Punkt und Maximum der Differenz je Kind und Monat über alle Musterkitas.',
+  inputs: ['profile'],
+  fn: (profile) => {
+    if (!profile || !profile.length) return [];
+    return ['2025', '2026', '2027', '2028', '2029'].map((y) => {
+      const v = profile.map((p) => p['d' + y]).sort((a, b) => a - b);
+      const q = (f) => v[Math.min(v.length - 1, Math.floor(f * (v.length - 1)))];
+      return { jahr: y, minimum: v[0], p5: q(0.05), p25: q(0.25), median: q(0.5), p75: q(0.75), p95: q(0.95), maximum: v[v.length - 1],
+        im_minus: profile.reduce((s, p) => s + p['minus' + y], 0) };
+    });
+  },
+});
+
+dash.calc('kpi', {
+  title: 'Kennzahlen',
+  description: 'Durchschnittliche Differenz je Kind und Monat 2025–2029, Zahl der Musterkitas mit Minus, schwächstes Jahr und Kostendeckung 2029.',
+  inputs: ['jahre', 'profile'],
+  fn: (jahre, profile) => {
+    if (!jahre || !jahre.length || !profile || !profile.length) return [];
+    const verl = profile.filter((r) => r.kum < -0.5).length;
+    const kandidaten = jahre.filter((j) => j.jahr !== '2025');
+    const worst = kandidaten.reduce((a, b) => (b.verlierer > a.verlierer ? b : a), kandidaten[0]);
+    const j29 = jahre.find((j) => j.jahr === '2029');
+    return [{
+      je_kind_monat: Math.round(jahre.reduce((s, j) => s + j.differenz, 0) / jahre.reduce((s, j) => s + j.kinder, 0) / 12),
+      je_kind_monat_real: Math.round(jahre.reduce((s, j) => s + j.differenz_real, 0) / jahre.reduce((s, j) => s + j.kinder, 0) / 12),
+      gewinner_kum: profile.length - verl, verlierer_kum: verl, profile: profile.length,
+      anteil_verlierer: Math.round(verl / profile.length * 1000) / 10,
+      schlechtestes_jahr: worst.jahr, verlierer_schlechtestes: worst.verlierer,
+      deckung_neu_2029: j29.deckung_neu, deckung_alt_2029: j29.deckung_alt,
+    }];
+  },
+});
+
+dash.calc('merkmal', {
+  title: 'Differenz nach Merkmal',
+  description: 'Durchschnittliche Differenz je Kind und Monat und Anteil der Musterkitas im Minus je Merkmal im gewählten Jahr.',
+  inputs: ['fv'],
+  fn: (fv) => {
+    const p = dash.params();
+    const pers = p.personal || 'typisch';
+    const y = Number(p.jahr || 2028);
+    const tr = p.sicht === 'eltern';
+    const groesse = (n) => (n <= 50 ? 'bis 50 Plätze' : n <= 100 ? '51–100 Plätze' : n <= 150 ? '101–150 Plätze' : 'über 150 Plätze');
+    const dims = [
+      ['Art der Einrichtung', (r) => r.typ, ['nur Krippe', 'nur Kindergarten', 'nur Hort', 'gemischt']],
+      ['Größe', (r) => groesse(r.plaetze), ['bis 50 Plätze', '51–100 Plätze', '101–150 Plätze', 'über 150 Plätze']],
+      ['Buchungszeit Kindergarten', (r) => (r.buchung_kiga == null ? null : String(r.buchung_kiga).replace('.', ',') + ' Std.'), ['3,5 Std.', '4,5 Std.', '5,5 Std.', '6,5 Std.', '7,5 Std.', '8,5 Std.']],
+      ['Krippengruppen', (r) => r.krippe_gruppen + ' Gruppen', ['0 Gruppen', '1 Gruppen', '2 Gruppen', '3 Gruppen']],
+      ['Kindergartengruppen', (r) => r.kiga_gruppen + ' Gruppen', ['0 Gruppen', '1 Gruppen', '2 Gruppen', '3 Gruppen', '4 Gruppen']],
+      ['Hortgruppen', (r) => r.hort_gruppen + ' Gruppen', ['0 Gruppen', '1 Gruppen', '2 Gruppen', '3 Gruppen']],
+      ['Belegung', (r) => r.belegung + ' %', ['100 %', '85 %', '70 %']],
+      ['Förderbedarf', (r) => r.foerderbedarf, ['normal', 'hoch']],
+    ];
+    const out = [];
+    for (const [name, key, order] of dims) {
+      const g = new Map();
+      for (const r of fv) {
+        const k = key(r);
+        if (k == null) continue;
+        const d = (r[pers + '_neu_' + y] - r['kg_neu_' + y] - (tr ? r['bz_neu_' + y] : 0)) - (r[pers + '_alt_' + y] - r['kg_alt_' + y] - (tr ? r['bz_alt_' + y] : 0));
+        const o = g.get(k) || { d: 0, kinder: 0, minus: 0, n: 0 };
+        o.d += d; o.kinder += r.kinder; o.n++; if (d < -0.5) o.minus++;
+        g.set(k, o);
+      }
+      for (const k of order) {
+        const o = g.get(k);
+        if (o) out.push({ merkmal: name, auspraegung: k, schluessel: name + ': ' + k, delta_kind_monat: Math.round(o.d / o.kinder / 12),
+          anteil_minus: Math.round(o.minus / o.n * 100), anzahl: o.n });
+      }
+    }
+    return out;
+  },
+});
+
+dash.calc('komponenten', {
+  title: 'Differenz je Förderbaustein',
+  description: 'Differenz je Baustein im gewählten Jahr, umgerechnet je Kind und Monat über alle Musterkitas.',
+  inputs: ['komp', 'fv'],
+  fn: (komp, fv) => {
+    const kinder = fv.reduce((s, r) => s + r.kinder, 0);
+    const p = dash.params();
+    const pers = p.personal || 'typisch';
+    const jahr = String(p.jahr || 2028);
+    return komp.filter((r) => r.personal_alt === pers && r.jahr === jahr && r.komponente !== 'Krippengeld'
+      && !(p.sicht === 'eltern' && r.komponente === 'Beitragszuschuss 100 €')).sort((a, b) => a.reihenfolge - b.reihenfolge)
+      .map((r) => ({ komponente: r.komponente, alt: Math.round(r.alt / kinder / 12), neu: Math.round(r.neu / kinder / 12),
+        differenz: Math.round(r.differenz / kinder / 12) }));
+  },
+});
+
+window.FV = (() => {
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ' €'] });
+  const int = loc.format(',.0f');
+  const one = loc.format(',.1f');
+  const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±');
+  return {
+    int, one,
+    eur: (v) => sign(v) + int(Math.abs(v)) + ' €',
+    mio: (v) => sign(v) + one(Math.abs(v) / 1e6) + ' Mio. €',
+    mk: (v) => sign(v) + one(Math.abs(v) / 1e6),
+    pct: (v) => one(v) + ' %',
+    tip(el) {
+      const t = document.createElement('div');
+      t.className = 'tip'; el.appendChild(t);
+      return {
+        show(ev, lines) {
+          t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (i === 0) d.style.fontWeight = '600'; return d; }));
+          t.style.display = 'block';
+          const b = el.getBoundingClientRect();
+          let x = ev.clientX - b.left + 12; const y = ev.clientY - b.top + 12;
+          if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+          t.style.left = x + 'px'; t.style.top = y + 'px';
+        },
+        hide() { t.style.display = 'none'; },
+      };
+    },
+    status(el, ids) {
+      for (const id of ids) {
+        const s = dash.data(id).status;
+        if (s === 'error') { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Diese Daten konnten nicht geladen werden.'; el.replaceChildren(p); return false; }
+        if (s !== 'ok') { el.replaceChildren(); return false; }
+      }
+      return true;
+    },
+    svg(el, H, label) {
+      return d3.select(el).append('svg').attr('viewBox', `0 0 ${el.clientWidth} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label);
+    },
+    leftAxis(svg, y, ticks, fmt) {
+      const ax = svg.append('g').call(d3.axisLeft(y).ticks(ticks).tickFormat(fmt));
+      let lw = 0; ax.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+      ax.attr('transform', `translate(${lw + 14},0)`); ax.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)');
+      return lw + 14;
+    },
+  };
+})();
+</script>
+
+<script>
+dash.onData(() => {
+  const p = dash.params();
+  const set = (id, v) => document.querySelectorAll('#' + id).forEach((s) => { if (document.activeElement !== s) s.value = v; });
+  set('sel-personal', p.personal || 'typisch');
+  set('sel-jahr', String(p.jahr || 2028));
+  set('sel-sicht', p.sicht === 'eltern' ? 'eltern' : 'traeger');
+  document.querySelectorAll('#sw-neu').forEach((s) => { s.style.backgroundColor = dash.colors[0]; });
+  document.querySelectorAll('#sw-alt').forEach((s) => { s.style.backgroundColor = 'var(--cds-chart-muted)'; });
+  const k = dash.data('kpi');
+  document.querySelectorAll('.fv .dash-skeleton').forEach((e) => { if (k.status !== 'loading') e.classList.remove('dash-skeleton'); });
+});
+document.querySelectorAll('#sel-personal').forEach((s) => s.addEventListener('change', () => dash.setParams({ personal: s.value })));
+document.querySelectorAll('#sel-jahr').forEach((s) => s.addEventListener('change', () => dash.setParams({ jahr: Number(s.value) })));
+document.querySelectorAll('#sel-sicht').forEach((s) => s.addEventListener('change', () => dash.setParams({ sicht: s.value === 'eltern' ? 'eltern' : null })));
+
+const kpiText = (name, field, fmt) => dash.draw(name, (el) => {
+  const k = dash.data('kpi');
+  el.textContent = k.status === 'ok' && k.data.length ? fmt(k.data[0][field]) : '—';
+});
+kpiText('gewinner', 'gewinner_kum', FV.int);
+kpiText('anzahl', 'profile', FV.int);
+kpiText('schlechtjahr', 'schlechtestes_jahr', String);
+kpiText('schlechtverl', 'verlierer_schlechtestes', FV.int);
+kpiText('kumsumme', 'je_kind_monat', FV.eur);
+kpiText('verlkum', 'verlierer_kum', FV.int);
+kpiText('verlanteil', 'anteil_verlierer', FV.pct);
+kpiText('kumreal', 'je_kind_monat_real', FV.eur);
+kpiText('deckneu', 'deckung_neu_2029', FV.pct);
+kpiText('deckalt', 'deckung_alt_2029', FV.pct);
+
+dash.draw('chartJahre', (el) => {
+  if (!FV.status(el, ['jahre'])) return;
+  const data = dash.data('jahre').data;
+  el.replaceChildren();
+  const W = el.clientWidth, H = 240, m = { t: 26, b: 22 };
+  const x = d3.scaleBand().domain(data.map((d) => d.jahr)).range([0, W]).padding(0.3);
+  const y = d3.scaleLinear().domain(d3.extent([0, ...data.map((d) => d.je_kind_monat)])).nice().range([H - m.b, m.t]);
+  const svg = FV.svg(el, H, 'Balken: Differenz neu minus alt je Kind und Monat je Jahr');
+  svg.append('line').attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const tip = FV.tip(el);
+  svg.selectAll('rect').data(data).join('rect')
+    .attr('x', (d) => x(d.jahr)).attr('width', x.bandwidth())
+    .attr('y', (d) => Math.min(y(0), y(d.je_kind_monat))).attr('height', (d) => Math.max(1, Math.abs(y(d.je_kind_monat) - y(0))))
+    .style('fill', (d) => (d.je_kind_monat >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'))
+    .on('pointermove', (ev, d) => tip.show(ev, [d.jahr, FV.eur(d.je_kind_monat) + ' je Kind und Monat',
+      'Mehr Geld: ' + FV.int(d.gewinner) + ' Musterkitas', 'Weniger Geld: ' + FV.int(d.verlierer) + ' Musterkitas']))
+    .on('pointerleave', () => tip.hide());
+  svg.selectAll('text.val').data(data).join('text').attr('class', 'val').attr('text-anchor', 'middle')
+    .attr('x', (d) => x(d.jahr) + x.bandwidth() / 2)
+    .attr('y', (d) => (d.je_kind_monat >= 0 ? y(d.je_kind_monat) - 6 : y(d.je_kind_monat) + 14))
+    .text((d) => FV.eur(d.je_kind_monat));
+  svg.selectAll('text.lbl').data(data).join('text').attr('class', 'lbl').attr('text-anchor', 'middle')
+    .attr('x', (d) => x(d.jahr) + x.bandwidth() / 2).attr('y', H - 4).text((d) => d.jahr);
+});
+
+dash.draw('chartVerteilung', (el) => {
+  if (!FV.status(el, ['verteilung'])) return;
+  const data = dash.data('verteilung').data;
+  el.replaceChildren();
+  const W = el.clientWidth, H = 260;
+  const svg = FV.svg(el, H, 'Kastengrafik: Spannbreite der Differenz je Kind und Monat je Jahr');
+  const y = d3.scaleLinear().domain(d3.extent([0, ...data.flatMap((d) => [d.minimum, d.maximum])])).nice().range([H - 38, 10]);
+  const ml = FV.leftAxis(svg, y, 6, (v) => FV.int(v) + ' €');
+  const x = d3.scaleBand().domain(data.map((d) => d.jahr)).range([ml, W]).padding(0.35);
+  svg.append('line').attr('x1', ml).attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+  const tip = FV.tip(el);
+  for (const d of data) {
+    const cx = x(d.jahr) + x.bandwidth() / 2, bw = x.bandwidth();
+    const g = svg.append('g').on('pointermove', (ev) => tip.show(ev, [d.jahr, 'Maximum: ' + FV.eur(d.maximum), '95 %: ' + FV.eur(d.p95),
+      '75 %: ' + FV.eur(d.p75), 'Median: ' + FV.eur(d.median), '25 %: ' + FV.eur(d.p25), '5 %: ' + FV.eur(d.p5), 'Minimum: ' + FV.eur(d.minimum),
+      FV.int(d.im_minus) + ' Musterkitas im Minus'])).on('pointerleave', () => tip.hide());
+    g.append('rect').attr('x', x(d.jahr)).attr('width', bw).attr('y', 0).attr('height', H - 38).style('fill', 'transparent');
+    g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', y(d.p5)).attr('y2', y(d.p95)).style('stroke', dash.colors[0]);
+    g.append('rect').attr('x', cx - bw / 2).attr('width', bw).attr('y', y(d.p75)).attr('height', Math.max(1, y(d.p25) - y(d.p75)))
+      .style('fill', dash.colors[0]).style('opacity', 0.35).style('stroke', dash.colors[0]);
+    g.append('line').attr('x1', cx - bw / 2).attr('x2', cx + bw / 2).attr('y1', y(d.median)).attr('y2', y(d.median)).style('stroke', dash.colors[0]).style('stroke-width', 2);
+    for (const v of [d.minimum, d.maximum]) g.append('circle').attr('cx', cx).attr('cy', y(v)).attr('r', 3)
+      .style('fill', v < 0 ? 'var(--color-bad)' : dash.colors[0]);
+    svg.append('text').attr('text-anchor', 'middle').attr('x', cx).attr('y', H - 22).text(d.jahr);
+    svg.append('text').attr('text-anchor', 'middle').attr('x', cx).attr('y', H - 6)
+      .style('fill', d.im_minus ? 'var(--color-bad)' : 'var(--cds-text-secondary)').text(FV.int(d.im_minus));
+  }
+});
+
+dash.draw('chartDeckung', (el) => {
+  if (!FV.status(el, ['jahre'])) return;
+  const data = dash.data('jahre').data;
+  el.replaceChildren();
+  const W = el.clientWidth, H = 200;
+  const vals = data.flatMap((d) => [d.deckung_alt, d.deckung_neu]);
+  const y = d3.scaleLinear().domain([d3.min(vals) - 2, d3.max(vals) + 2]).range([H - 24, 14]);
+  const svg = FV.svg(el, H, 'Linien: Kostendeckung mit Reform und nach altem Recht je Jahr');
+  const ml = FV.leftAxis(svg, y, 4, (v) => FV.int(v) + ' %');
+  const x = d3.scalePoint().domain(data.map((d) => d.jahr)).range([ml + 10, W - 52]);
+  svg.append('g').attr('transform', `translate(0,${H - 24})`).call(d3.axisBottom(x).tickSize(0)).call((g) => g.select('path').remove());
+  const tip = FV.tip(el);
+  for (const [f, col, name] of [['deckung_alt', 'var(--cds-chart-muted)', 'altes Recht'], ['deckung_neu', dash.colors[0], 'mit Reform']]) {
+    svg.append('path').datum(data).attr('d', d3.line().x((d) => x(d.jahr)).y((d) => y(d[f])))
+      .style('fill', 'none').style('stroke', col).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d) => x(d.jahr)).attr('cy', (d) => y(d[f])).attr('r', 4)
+      .style('fill', col).on('pointermove', (ev, d) => tip.show(ev, [d.jahr + ' · ' + name, FV.pct(d[f]) + ' der Kosten gedeckt']))
+      .on('pointerleave', () => tip.hide());
+    const last = data[data.length - 1];
+    svg.append('text').attr('class', 'val').attr('x', x(last.jahr) + 8).attr('y', y(last[f]) + 4).text(FV.pct(last[f]));
+  }
+});
+
+dash.draw('chartMerkmal', (el) => {
+  if (!FV.status(el, ['merkmal'])) return;
+  const data = dash.data('merkmal').data;
+  el.replaceChildren();
+  const rowH = 24, gap = 24, W = el.clientWidth;
+  const groups = d3.groups(data, (d) => d.merkmal);
+  const H = groups.length * gap + data.length * rowH + 10;
+  const svg = FV.svg(el, H, 'Balken: durchschnittliche Differenz je Kind und Monat und Anteil im Minus nach Merkmal');
+  const probe = svg.append('text').text('nur Kindergarten');
+  const lw = probe.node().getComputedTextLength(); probe.remove();
+  const x = d3.scaleLinear().domain(d3.extent([0, ...data.map((d) => d.delta_kind_monat)])).nice().range([lw + 14, W - 120]);
+  const tip = FV.tip(el);
+  let yy = 0;
+  for (const [name, rows] of groups) {
+    yy += gap;
+    svg.append('text').attr('x', 0).attr('y', yy - 6).style('font-weight', '600').style('fill', 'var(--color-fg)').text(name);
+    for (const d of rows) {
+      const g = svg.append('g').attr('transform', `translate(0,${yy})`);
+      g.append('text').attr('x', 0).attr('y', rowH / 2 + 4).text(d.auspraegung);
+      g.append('rect').attr('x', Math.min(x(0), x(d.delta_kind_monat))).attr('y', 4).attr('height', rowH - 8)
+        .attr('width', Math.max(1, Math.abs(x(d.delta_kind_monat) - x(0))))
+        .style('fill', d.delta_kind_monat >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
+        .on('pointermove', (ev) => tip.show(ev, [d.schluessel, FV.eur(d.delta_kind_monat) + ' je Kind und Monat im Schnitt',
+          d.anteil_minus + ' % im Minus', FV.int(d.anzahl) + ' Musterkitas']))
+        .on('pointerleave', () => tip.hide());
+      const t = g.append('text').attr('class', 'val').attr('x', Math.max(x(0), x(d.delta_kind_monat)) + 6).attr('y', rowH / 2 + 4);
+      t.append('tspan').text(FV.eur(d.delta_kind_monat));
+      if (d.anteil_minus > 0) t.append('tspan').style('fill', 'var(--color-bad)').text(' · ' + d.anteil_minus + ' % im Minus');
+      yy += rowH;
+    }
+  }
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-reference)');
+});
+
+dash.draw('chartKomp', (el) => {
+  if (!FV.status(el, ['komponenten'])) return;
+  const data = dash.data('komponenten').data.filter((d) => d.alt !== 0 || d.neu !== 0 || d.differenz !== 0);
+  el.replaceChildren();
+  const rowH = 26, W = el.clientWidth, H = data.length * rowH + 8;
+  const svg = FV.svg(el, H, 'Balken: Differenz je Förderbaustein je Kind und Monat');
+  let lw = 0;
+  const probe = svg.append('g');
+  data.forEach((d) => { lw = Math.max(lw, probe.append('text').text(d.komponente).node().getComputedTextLength()); });
+  probe.remove();
+  const x = d3.scaleLinear().domain(d3.extent([0, ...data.map((d) => d.differenz)])).nice().range([Math.min(lw, W * 0.45) + 14, W - 86]);
+  const tip = FV.tip(el);
+  data.forEach((d, i) => {
+    const g = svg.append('g').attr('transform', `translate(0,${i * rowH})`);
+    g.append('text').attr('y', rowH / 2 + 4).text(d.komponente);
+    g.append('rect').attr('x', Math.min(x(0), x(d.differenz))).attr('y', 5).attr('height', rowH - 10)
+      .attr('width', Math.max(1, Math.abs(x(d.differenz) - x(0))))
+      .style('fill', d.differenz >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev) => tip.show(ev, [d.komponente + ', je Kind und Monat', 'Alt: ' + FV.int(d.alt) + ' €', 'Neu: ' + FV.int(d.neu) + ' €', 'Differenz: ' + FV.eur(d.differenz)]))
+      .on('pointerleave', () => tip.hide());
+    g.append('text').attr('class', 'val').attr('x', Math.max(x(0), x(d.differenz)) + 6).attr('y', rowH / 2 + 4).text(FV.eur(d.differenz));
+  });
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-reference)');
+});
+
+window.FVTAB = { limit: 200 };
+const TF = { 'tf-art': 'tf_art', 'tf-kr': 'tf_kr', 'tf-ki': 'tf_ki', 'tf-ho': 'tf_ho', 'tf-bz': 'tf_bz', 'tf-bel': 'tf_bel', 'tf-fb': 'tf_fb', 'tf-minus': 'tf_minus', 'tf-sort': 'tf_sort' };
+for (const [id, name] of Object.entries(TF)) {
+  document.querySelectorAll('#' + id).forEach((s) => s.addEventListener('change', () => { FVTAB.limit = 200; dash.setParams({ [name]: s.value || null }); }));
+}
+dash.onData(() => {
+  const p = dash.params();
+  for (const [id, name] of Object.entries(TF)) document.querySelectorAll('#' + id).forEach((s) => {
+    if (document.activeElement !== s) s.value = p[name] == null ? (name === 'tf_sort' ? 'schwach' : '') : String(p[name]);
+  });
+  const n = dash.data('tabelle_anzahl');
+  document.querySelectorAll('#tf-mehr').forEach((b) => { b.hidden = !(n.status === 'ok' && n.data > FVTAB.limit); });
+});
+document.querySelectorAll('#tf-mehr').forEach((b) => b.addEventListener('click', () => {
+  FVTAB.limit += 200; dash.draw('tabelle');
+  const n = dash.data('tabelle_anzahl'); b.hidden = !(n.status === 'ok' && n.data > FVTAB.limit);
+}));
+document.querySelectorAll('#tf-reset').forEach((b) => b.addEventListener('click', () => {
+  FVTAB.limit = 200;
+  dash.setParams(Object.fromEntries(Object.values(TF).map((k) => [k, null])));
+}));
+
+dash.draw('tabanzahl', (el) => {
+  const n = dash.data('tabelle_anzahl');
+  el.textContent = n.status === 'ok' ? FV.int(n.data) : '—';
+});
+
+dash.draw('tabelle', (tb) => {
+  const s = dash.data('tabelle');
+  if (s.status !== 'ok') { tb.replaceChildren(); return; }
+  tb.replaceChildren(...s.data.slice(0, FVTAB.limit).map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.profil;
+    [r.bezeichnung, r.d2026, r.d2027, r.d2028, r.d2029, r.schnitt, r.kum].forEach((v, i) => {
+      const td = document.createElement('td');
+      if (i === 0) td.textContent = v;
+      else { td.textContent = FV.eur(Math.round(v)); td.className = v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : ''; }
+      tr.appendChild(td);
+    });
+    const tdB = document.createElement('td');
+    tdB.textContent = FV.eur(r.beitrag_ab_2027);
+    tdB.className = r.beitrag_ab_2027 > 0 ? 'neg' : r.beitrag_ab_2027 < 0 ? 'pos' : '';
+    tr.appendChild(tdB);
+    return tr;
+  }));
+});
+
+dash.draw('paramtabelle', (tb) => {
+  const s = dash.data('parameter');
+  if (s.status !== 'ok') { tb.replaceChildren(); return; }
+  tb.replaceChildren(...s.data.filter((r) => r.parameter !== 'Familiengeld').map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = encodeURIComponent(r.parameter) + ',' + encodeURIComponent(String(r.jahr));
+    for (const v of [r.parameter, r.jahr, typeof r.wert === 'number' ? String(r.wert).replace('.', ',') : r.wert, r.einheit, r.quelle]) {
+      const td = document.createElement('td'); td.textContent = String(v); tr.appendChild(td);
+    }
+    return tr;
+  }));
+});
+</script>
