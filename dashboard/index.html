@@ -77,7 +77,7 @@
     <div class="card" id="card-real">
       <span class="muted">Dasselbe in Kosten von 2025</span>
       <span class="big dash-skeleton" data-draw="kumreal" data-source="kpi" data-field="je_kind_monat_real" data-row="0">—</span>
-      <span class="muted">bereinigt um Tarif- und Preissteigerung</span>
+      <span class="muted">kostenbereinigt (Tarif und Sachkosten seit 2025)</span>
     </div>
     <div class="card" id="card-deckung">
       <span class="muted">Veränderung der Kostendeckung 2029</span>
@@ -118,7 +118,7 @@
 
   <section id="tabelle">
     <h2>Alle Musterkitas</h2>
-    <p class="muted">Differenz je Kind und Monat in Euro. Filter und Sortierung gelten nur für diese Tabelle; die Personalförderung oben gilt auch hier. Letzte Spalte: Um so viel müsste der Elternbeitrag ab 2027 je Kind und Monat gegenüber 2026 für alle Kinder gleich steigen (+) oder könnte er sinken (−), damit der Träger über 2025–2029 genau ausgeglichen ist. Ein Plus aus 2025/26 ist als Rücklage eingerechnet. „Träger übernimmt“: Der Kindergartenbeitrag sinkt zusätzlich um die 100 €, Kindergarteneltern behalten ihren Vorteil. „Eltern zahlen“: Alle Kinder werden gleich behandelt; Kindergarteneltern zahlen netto zusätzlich die 100 €, die bisher der Zuschuss trug.</p>
+    <p class="muted">Differenz je Kind und Monat in Euro. Filter und Sortierung gelten nur für diese Tabelle; die Personalförderung oben gilt auch hier. Alle Werte sind Differenzen zum fortgeschriebenen alten Recht, kein Überschuss oder Defizit im Haushalt. Letzte Spalte: Um so viel müsste der Elternbeitrag ab 2027 je Kind und Monat wegen der Reform für alle Kinder gleich höher (+) oder könnte er niedriger (−) liegen als nach altem Recht, damit der Träger über 2025–2029 so dasteht wie ohne Reform. Kostensteigerungen, die den Beitrag mit und ohne Reform erhöhen, sind nicht enthalten. Mehreinnahmen aus 2025/26 sind als Rücklage eingerechnet. „Träger übernimmt“: Der Kindergartenbeitrag sinkt zusätzlich um die 100 €, Kindergarteneltern behalten ihren Vorteil. „Eltern zahlen“: Alle Kinder werden gleich behandelt; Kindergarteneltern zahlen netto zusätzlich die 100 €, die bisher der Zuschuss trug.</p>
     <div class="controls" id="tabfilter">
       <label>Art<select class="dash-select" id="tf-art" aria-label="Art der Einrichtung"><option value="">alle</option><option value="nur Krippe">nur Krippe</option><option value="nur Kindergarten">nur Kindergarten</option><option value="nur Hort">nur Hort</option><option value="gemischt">gemischt</option></select></label>
       <label>Krippengruppen<select class="dash-select" id="tf-kr" aria-label="Krippengruppen"><option value="">alle</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
@@ -142,7 +142,7 @@
           <th data-field="d2029">2029</th>
           <th data-field="schnitt">Ø 2025–29</th>
           <th data-field="kum">Summe 2025–29 (€)</th>
-          <th data-field="beitrag_ab_2027">Elternbeitrag ab 2027 je Kind/Monat</th>
+          <th data-field="beitrag_ab_2027">Reformbedingte Beitragsänderung ab 2027 je Kind/Monat</th>
         </tr></thead>
         <tbody data-draw="tabelle"></tbody>
       </table>
